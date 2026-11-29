@@ -127,25 +127,6 @@ if (!mysqli_query($conn, $sql_login_attempts)) {
     die("ERROR: Could not create login attempts table. " . mysqli_error($conn));
 }
 
-// Insert default admin user if not exists
-$check_admin = "SELECT * FROM users WHERE username = 'admin'";
-$result = mysqli_query($conn, $check_admin);
-
-if (mysqli_num_rows($result) == 0) {
-    // Create default admin user (password: admin123)
-    $hashed_password = password_hash('admin123', PASSWORD_DEFAULT);
-    $sql_insert_admin = "INSERT INTO users (username, password, email) VALUES ('admin', '$hashed_password', 'admin@portfolio.com')";
-    
-    if (!mysqli_query($conn, $sql_insert_admin)) {
-        echo "WARNING: Could not create default admin user. " . mysqli_error($conn);
-    } else {
-        echo "Default admin user created successfully.<br>";
-        echo "Username: admin<br>";
-        echo "Password: admin123<br>";
-        echo "<strong>IMPORTANT: Change this password immediately after first login!</strong><br>";
-    }
-}
-
 // Add indexes for better performance (only after tables are confirmed to exist)
 $indexes = [
     "CREATE INDEX IF NOT EXISTS idx_users_username ON users(username)",

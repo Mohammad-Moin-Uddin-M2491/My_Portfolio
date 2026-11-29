@@ -1,5 +1,11 @@
-DirectoryIndex index.php index.html
-
-# Redirect index.html to index.php
+DirectoryIndex index.php
+Options -Indexes
+<FilesMatch "^(login|setup|test_connection|test_email|test_projects)\.php$">
+Require all denied
+</FilesMatch>
+<IfModule mod_rewrite.c>
 RewriteEngine On
-RewriteRule ^index\.html$ index.php [L,R=301]
+RewriteRule ^(admin|config|tools|lib|storage|content)(/|$) - [F,L,NC]
+RewriteRule ^(login|setup|test_connection|test_email|test_projects)\.php$ - [F,L,NC]
+RewriteRule ^index\.html$ index.php [L]
+</IfModule>

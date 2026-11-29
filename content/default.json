@@ -1,0 +1,17 @@
+{
+  "hero_intro": "I'm Mohammad Moin Uddin Moin, a Computer Science & Engineering student at KUET. I work across web development and applied AI, turning ideas into useful, well-built products.",
+  "about": "I'm studying Computer Science & Engineering at Khulna University of Engineering & Technology. My interests span software engineering, web products, and machine learning.",
+  "contact_intro": "I'm looking for opportunities to contribute, learn from a strong team, and make a real impact. If my work feels relevant to your team, I'd love to talk.",
+  "email": "mohammadmoinuddin2491@gmail.com",
+  "github": "https://github.com/Mohammad-MoinUM",
+  "linkedin": "https://www.linkedin.com/in/mohammad-moin-uddin-moin-28466a329/",
+  "hero_photo": "assets/profile-pic-2.png",
+  "about_photo": "assets/profile-pic.png",
+  "resume": "assets/Mohammad_Moin_Uddin_Moin_Professional_CV.pdf",
+  "projects": [
+    {"id":"portfolio","category":"WEB APPLICATION","title":"Portfolio & content management","description":"An earlier version of this portfolio paired a responsive front end with a PHP and MySQL admin area for managing projects, education, experience, and contact details.","tags":"PHP, MySQL, JavaScript, CSS","image":"assets/project-1.png","source":"https://github.com/Mohammad-MoinUM/My_Protfolio","demo":"","visible":true},
+    {"id":"resume-analyzer","category":"APPLIED AI","title":"AI-powered résumé analyzer","description":"An NLP project that analyzes résumé content against job descriptions to explore how candidate skills align with role requirements.","tags":"Python, TensorFlow, NLP","image":"","source":"","demo":"","visible":true},
+    {"id":"leetcode-tracker","category":"FULL-STACK PRODUCT","title":"LeetCode problem tracker","description":"A full-stack application for organizing solved DSA problems and visualizing progress over time.","tags":"React, Node.js, MongoDB","image":"","source":"","demo":"","visible":true},
+    {"id":"image-classifier","category":"COMPUTER VISION","title":"Image classification system","description":"A CNN-based image classification project using computer vision tools to prepare images and evaluate model predictions.","tags":"Python, OpenCV, TensorFlow","image":"","source":"","demo":"","visible":true}
+  ]
+}

@@ -1,0 +1,6 @@
+/storage/*
+!/storage/.htaccess
+/assets/uploads/*
+!/assets/uploads/.htaccess
+/dist/
+
