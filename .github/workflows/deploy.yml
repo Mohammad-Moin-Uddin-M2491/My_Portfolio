@@ -1,0 +1,57 @@
+name: Deploy portfolio to InfinityFree
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: infinityfree-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Package and check the public site
+        run: |
+          python3 tools/package-deploy.py
+          unzip -q dist/portfolio-deploy.zip -d dist/site
+          find dist/site -name '*.php' -print0 | xargs -0 -n 1 php -l
+          php dist/site/index.php > /dev/null
+          node --check dist/site/script.js
+
+      - name: Install FTP client
+        run: sudo apt-get update -qq && sudo apt-get install -y lftp
+
+      - name: Upload release to the portfolio web root
+        env:
+          FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
+          LFTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+          FTP_DIRECTORY: ${{ vars.FTP_DIRECTORY }}
+        run: |
+          : "${FTP_USERNAME:?Add the FTP_USERNAME repository secret}"
+          : "${LFTP_PASSWORD:?Add the FTP_PASSWORD repository secret}"
+          case "${FTP_DIRECTORY%/}" in
+            /htdocs|/moin-uddin.freedev.app/htdocs) ;;
+            *) echo "::error::Set FTP_DIRECTORY to the portfolio directory shown in InfinityFree."; exit 1 ;;
+          esac
+          lftp --env-password -u "$FTP_USERNAME" ftp://ftpupload.net <<LFTP
+          set cmd:fail-exit yes
+          set ftp:ssl-force yes
+          set ftp:ssl-protect-data yes
+          set ssl:verify-certificate yes
+          set net:max-retries 3
+          cd "${FTP_DIRECTORY%/}"
+          mirror --reverse --transfer-all --no-perms --no-symlinks --verbose dist/site .
+          bye
+          LFTP

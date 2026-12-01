@@ -37,6 +37,19 @@ Sign in at `/owner/`. Saving publishes to the PHP site immediately.
 
 ## Deployment
 
+### Automatic updates from GitHub
+
+The **Deploy portfolio to InfinityFree** workflow uploads the release on each push to `main`. Set up the connection once:
+
+1. Open the InfinityFree hosting account for `moin-uddin.freedev.app` and find **FTP Details**.
+2. In the GitHub repository, open **Settings → Secrets and variables → Actions → Secrets**. Create repository secrets named `FTP_USERNAME` and `FTP_PASSWORD` with the values from **FTP Details**.
+3. On the **Variables** tab, create a repository variable named `FTP_DIRECTORY`. Use the directory containing this domain's current `index.php`, usually `/htdocs` or `/moin-uddin.freedev.app/htdocs`.
+4. Open **Actions → Deploy portfolio to InfinityFree → Run workflow** and select `main`. Subsequent pushes trigger deployment automatically. The run log shows upload status.
+
+Deployment uses the same files as the release ZIP. Owner edits publish immediately from the hosting account and take precedence over repository defaults. The workflow uploads application files and leaves server-only files in place.
+
+### Manual upload
+
 For an existing PHP installation, extract the updated package over the web root. Preserve the server's `storage/` and `assets/uploads/` directories during the update. Your owner account, previously uploaded images, and saved content live there.
 
 Use PHP 8.2+ hosting with Apache and `.htaccess` support. Enable `mod_rewrite`, serve over HTTPS, and ensure PHP can write to `storage/` and `assets/uploads/`. Create the owner account on the server with the command above, or securely transfer an existing `storage/owner.json`. Do not commit that file.
