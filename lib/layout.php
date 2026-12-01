@@ -15,9 +15,9 @@ function layout_fields(): array {
             'institution' => 'Khulna University of Engineering & Technology',
         ],
         'Sections and navigation' => [
-            'work_label' => 'Work', 'work_heading' => 'Selected projects',
+            'work_label' => 'Projects', 'work_heading' => 'Selected projects', 'additional_heading' => 'Additional projects',
             'work_intro' => 'A selection of my work across web applications, developer tools, and machine learning.',
-            'expertise_label' => 'Expertise', 'expertise_heading' => 'What I work with',
+            'expertise_label' => 'Skills', 'expertise_heading' => 'Technical expertise',
             'about_label' => 'About', 'about_heading' => 'Behind the projects',
             'contact_label' => 'Contact', 'contact_heading' => 'Get in touch.',
             'work_button' => 'Explore projects', 'resume_button' => 'View résumé',
@@ -31,5 +31,11 @@ function default_sections(): array {
         ['title' => 'Applied AI & data', 'text' => 'Working with models and evaluating their predictions.', 'detail' => 'Python, TensorFlow, Scikit-learn, OpenCV'],
         ['title' => 'Engineering foundations', 'text' => 'Algorithms, data structures, and maintainable software.', 'detail' => 'C++, Java, SQL, Git'],
     ];
+}
+
+function project_case_fields(): array {
+    return ['objective' => 'Objective', 'approach' => 'Technical approach', 'architecture' => 'System architecture',
+        'features' => 'Key features', 'contribution' => 'Individual contribution', 'challenges' => 'Implementation challenges',
+        'status' => 'Project status'];
 }
 

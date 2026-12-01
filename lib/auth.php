@@ -45,18 +45,28 @@ function owner_login(string $password): bool {
     if (!is_array($record) || !isset($record['password_hash'])) { return false; }
     $stateFile = SITE_STORAGE . '/login-limit.json';
     $ip = hash('sha256', (string) ($_SERVER['REMOTE_ADDR'] ?? 'unknown'));
-    $state = is_file($stateFile) ? json_decode((string) file_get_contents($stateFile), true) : [];
-    if (!is_array($state)) { $state = []; }
-    $attempts = $state[$ip] ?? ['count' => 0, 'until' => 0];
-    if (($attempts['until'] ?? 0) > time()) { return false; }
-    if (!password_verify($password, $record['password_hash'])) {
-        $count = ($attempts['count'] ?? 0) + 1;
-        $state[$ip] = $count >= 5 ? ['count' => 0, 'until' => time() + 900] : ['count' => $count, 'until' => 0];
-        file_put_contents($stateFile, json_encode($state), LOCK_EX);
+    $lock = fopen(SITE_STORAGE . '/login-limit.lock', 'c');
+    if (!$lock) { return false; }
+    try {
+        if (!flock($lock, LOCK_EX)) { return false; }
+        $state = is_file($stateFile) ? json_decode((string) file_get_contents($stateFile), true) : [];
+        if (!is_array($state)) { $state = []; }
+        $now = time();
+        $state = array_filter($state, fn($entry) => is_array($entry)
+            && max($entry['expires'] ?? $now + 900, $entry['until'] ?? 0) > $now);
+        $attempts = $state[$ip] ?? ['count' => 0, 'until' => 0];
+        if (($attempts['until'] ?? 0) > time()) { return false; }
+        if (!password_verify($password, $record['password_hash'])) {
+            $count = ($attempts['count'] ?? 0) + 1;
+            $state[$ip] = ['count' => $count >= 5 ? 0 : $count, 'until' => $count >= 5 ? $now + 900 : 0, 'expires' => $now + 900];
+            site_write_record($stateFile, $state);
+            return false;
+        }
+        unset($state[$ip]);
+        site_write_record($stateFile, $state);
+    } catch (RuntimeException $exception) {
         return false;
-    }
-    unset($state[$ip]);
-    file_put_contents($stateFile, json_encode($state), LOCK_EX);
+    } finally { fclose($lock); }
     session_regenerate_id(true);
     $_SESSION['owner'] = true;
     $_SESSION['last_seen'] = time();

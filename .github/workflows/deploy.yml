@@ -52,6 +52,8 @@ jobs:
           set ssl:verify-certificate yes
           set net:max-retries 3
           cd "${FTP_DIRECTORY%/}"
-          mirror --reverse --transfer-all --overwrite --no-perms --no-symlinks --verbose dist/site .
+          mirror --reverse --transfer-all --overwrite --no-perms --no-symlinks --verbose --exclude='^index\.php$' --exclude='^owner/index\.php$' dist/site .
+          put dist/site/owner/index.php -o owner/index.php
+          put dist/site/index.php -o index.php
           bye
           LFTP

@@ -2,76 +2,68 @@
 declare(strict_types=1);
 require_once __DIR__ . '/lib/site.php';
 
-$data = site_data();
+$data = site_data(PHP_SAPI === 'cli' && in_array('--defaults', $argv ?? [], true));
 $copy = fn(string $key): string => e((string) ($data[$key] ?? ''));
-$asset = fn(string $key): string => e(site_asset((string) ($data[$key] ?? '')));
-$projects = array_values(array_filter($data['projects'], fn($p) => !empty($p['visible'])));
-$socials = array_filter(['GitHub' => site_url($data['github']), 'LinkedIn' => site_url($data['linkedin'])]);
+$asset = fn(string $key): string => site_asset((string) ($data[$key] ?? ''));
+$heroPhoto = $asset('hero_photo');
+$aboutPhoto = $asset('about_photo');
+$resume = $asset('resume');
+$projects = array_filter($data['projects'], fn($p) => !empty($p['visible']));
+$featured = array_filter($projects, fn($p) => !empty($p['featured']));
+$additional = $featured ? array_diff_key($projects, $featured) : [];
+$custom = array_filter($data['custom_sections'], fn($s) => trim($s['title'] ?? '') !== '' && (trim($s['text'] ?? '') !== '' || trim($s['detail'] ?? '') !== '' || site_asset($s['image'] ?? '')));
+$socials = array_filter(['GitHub' => site_url($data['github']), 'LinkedIn' => site_url($data['linkedin']), 'Email' => filter_var($data['email'], FILTER_VALIDATE_EMAIL) ? 'mailto:' . $data['email'] : '']);
+$nav = ['top' => 'Home'];
+if ($projects) { $nav['work'] = $data['work_label']; }
+if ($data['sections']) { $nav['expertise'] = $data['expertise_label']; }
+$nav['about'] = $data['about_label'];
+foreach ($custom as $s) { $nav['section-' . $s['id']] = $s['title']; }
+$nav['contact'] = $data['contact_label'];
+$canonical = 'https://moin-uddin.freedev.app/';
 header('Content-Type: text/html; charset=utf-8');
+header('Cache-Control: no-cache');
 header('X-Content-Type-Options: nosniff');
 ?><!doctype html>
-<html lang="en">
-<head>
+<html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title><?= $copy('name') ?> | <?= $copy('role') ?></title>
 <meta name="description" content="<?= $copy('hero_intro') ?>">
-<meta property="og:title" content="<?= $copy('name') ?> | <?= $copy('role') ?>">
-<meta property="og:description" content="<?= $copy('hero_intro') ?>">
-<meta property="og:image" content="<?= $asset('hero_photo') ?>">
-<link rel="icon" href="assets/favicon.svg"><link rel="stylesheet" href="style.css">
-<script defer src="script.js"></script>
-</head>
-<body id="top"><a href="#main" class="skip">Skip to content</a>
+<link rel="canonical" href="<?= $canonical ?>"><meta property="og:type" content="website"><meta property="og:url" content="<?= $canonical ?>">
+<meta property="og:title" content="<?= $copy('name') ?> | <?= $copy('role') ?>"><meta property="og:description" content="<?= $copy('hero_intro') ?>">
+<?php if ($heroPhoto): ?><meta property="og:image" content="<?= e($canonical . $heroPhoto) ?>"><?php endif; ?>
+<link rel="icon" href="assets/favicon.svg"><link rel="stylesheet" href="<?= e(site_resource('style.css')) ?>">
+<script defer src="<?= e(site_resource('script.js')) ?>"></script>
+</head><body><a href="#main" class="skip">Skip to content</a>
 <header class="site-header"><nav class="wrap nav" aria-label="Main navigation">
-<a class="brand" href="#top" aria-label="Home"><span class="brand-monogram">M.</span><span><?= $copy('brand') ?></span></a>
-<button class="menu-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="nav-links">Menu</button>
-<div class="nav-links" id="nav-links">
-<a href="#top">Home</a>
-<a href="#about"><?= $copy('about_label') ?></a>
-<?php if ($data['sections']): ?><a href="#expertise">Skills</a><?php endif; ?>
-<?php foreach ($data['custom_sections'] as $item): ?><a href="#section-<?= e($item['id']) ?>"><?= e($item['title']) ?></a><?php endforeach; ?>
-<a href="#work">Projects</a>
-<a href="#contact"><?= $copy('contact_label') ?></a>
-</div>
-<button class="theme-toggle" type="button" aria-label="Switch to dark mode" aria-pressed="false"><span class="theme-icon" aria-hidden="true">&#9680;</span><span class="theme-label">Dark mode</span></button>
+<a class="brand" href="#top"><span class="monogram" aria-hidden="true">M.</span><?= $copy('brand') ?></a>
+<button class="menu-toggle" type="button" aria-expanded="false" aria-controls="nav-links">Menu</button>
+<div class="nav-links" id="nav-links"><?php foreach ($nav as $id => $label): ?><a href="#<?= e($id) ?>"><?= e($label) ?></a><?php endforeach; ?></div>
+<button class="theme-toggle" type="button" aria-label="Switch to dark mode" aria-pressed="false"><span class="theme-icon" aria-hidden="true">◐</span><span class="theme-label">Dark mode</span></button>
 </nav></header>
-<main id="main">
-<section class="wrap hero" aria-labelledby="hero-title">
-<div class="hero-copy">
-<p class="eyebrow"><?= $copy('role') ?> <span aria-hidden="true">/</span> <?= $copy('location') ?></p>
-<h1 id="hero-title"><?= $copy('headline') ?> <em><?= $copy('headline_accent') ?></em></h1>
-<p class="lede"><?= $copy('hero_intro') ?></p>
-<div class="actions"><a class="button primary" href="#work"><?= $copy('work_button') ?></a>
-<?php if ($asset('resume')): ?><a class="button secondary" href="<?= $asset('resume') ?>" target="_blank" rel="noopener"><?= $copy('resume_button') ?></a><?php endif; ?></div>
-<div class="hero-links"><?php foreach ($socials as $label => $url): ?><a href="<?= e($url) ?>" target="_blank" rel="noopener noreferrer"><?= $label ?></a><?php endforeach; ?></div>
-</div>
-<figure class="portrait"><img src="<?= $asset('hero_photo') ?>" alt="<?= $copy('name') ?>" fetchpriority="high"><figcaption><?= $copy('name') ?></figcaption></figure>
-</section>
-<div class="ribbon"><div class="wrap ribbon-inner"><span><?= $copy('availability') ?></span><span><?= $copy('education') ?> &middot; <?= $copy('institution') ?></span></div></div>
-<section class="wrap section" id="work"><div class="section-head"><div><p class="section-kicker">Projects</p><h2><?= $copy('work_heading') ?></h2></div><p><?= $copy('work_intro') ?></p></div>
-<div class="projects"><?php foreach ($projects as $project):
-    $cover = site_asset($project['image'] ?? '');
-    $gallery = array_filter($project['gallery'] ?? [], fn($item) => site_asset($item['image'] ?? '') !== '');
-    $tags = array_filter(array_map('trim', explode(',', $project['tags'])));
-?>
-<article class="project"><div class="project-art">
-<?php if ($cover): ?><a href="<?= e($cover) ?>" aria-label="Open cover for <?= e($project['title']) ?>"><img loading="lazy" src="<?= e($cover) ?>" alt="<?= e($project['cover_alt'] ?? $project['title']) ?>"></a>
-<?php else: ?><div class="project-art-empty"><span><?= e($project['category'] ?: 'Project') ?></span><strong><?= e($project['title']) ?></strong></div><?php endif; ?></div>
-<div class="project-body"><p class="kicker"><?= e($project['category']) ?></p><h3><?= e($project['title']) ?></h3>
-<p><?= nl2br(e($project['description'])) ?></p>
-<ul class="tags"><?php foreach ($tags as $tag): ?><li><?= e($tag) ?></li><?php endforeach; ?></ul>
-<?php if ($gallery): ?><details><summary>Project gallery (<?= count($gallery) ?>)</summary><div class="gallery">
-<?php foreach ($gallery as $item): ?><figure><a href="<?= e($item['image']) ?>"><img loading="lazy" src="<?= e($item['image']) ?>" alt="<?= e($item['caption'] ?: $project['title'] . ' project image') ?>"></a><figcaption><?= e($item['caption']) ?></figcaption></figure><?php endforeach; ?>
-</div></details><?php endif; ?>
-<div class="links"><?php foreach (['source'=>'Source code','demo'=>'Live demo'] as $field=>$label): if ($url = site_url($project[$field] ?? '')): ?><a href="<?= e($url) ?>"><?= $label ?></a><?php endif; endforeach; ?></div></div></article>
-<?php endforeach; ?></div></section>
-<?php if ($data['sections']): ?><section class="skills" id="expertise"><div class="wrap section skills-grid"><div><p class="section-kicker">Skills</p><h2><?= $copy('expertise_heading') ?></h2></div>
-<div><?php foreach ($data['sections'] as $item): ?><article><h3><?= e($item['title']) ?></h3><p><?= nl2br(e($item['text'])) ?></p><strong><?= e($item['detail']) ?></strong></article><?php endforeach; ?></div></div></section><?php endif; ?>
-<section class="wrap section about" id="about"><img src="<?= $asset('about_photo') ?>" alt="<?= $copy('name') ?>" loading="lazy">
-<div><p class="section-kicker"><?= $copy('about_label') ?></p><h2><?= $copy('about_heading') ?></h2><p><?= nl2br($copy('about')) ?></p><div class="education"><strong><?= $copy('education') ?></strong><br><?= $copy('institution') ?></div></div></section>
-<?php foreach ($data['custom_sections'] as $item): ?>
-<section class="wrap section custom-section" id="section-<?= e($item['id']) ?>"><div><h2><?= e($item['title']) ?></h2><p><?= nl2br(e($item['text'])) ?></p><strong><?= e($item['detail']) ?></strong></div>
-<?php if ($image = site_asset($item['image'])): ?><img loading="lazy" src="<?= e($image) ?>" alt="<?= e($item['title']) ?>"><?php endif; ?></section>
-<?php endforeach; ?>
-<section class="contact" id="contact"><div class="wrap section"><p class="section-kicker"><?= $copy('contact_label') ?></p><h2><?= $copy('contact_heading') ?></h2><p><?= nl2br($copy('contact_intro')) ?></p><a class="email" href="mailto:<?= $copy('email') ?>"><?= $copy('email') ?></a><div class="contact-links"><?php foreach ($socials as $label => $url): ?><a href="<?= e($url) ?>" target="_blank" rel="noopener noreferrer"><?= $label ?></a><?php endforeach; ?></div></div></section></main>
-<footer class="wrap"><span><?= $copy('name') ?></span><a href="#top">Back to top</a></footer></body></html>
+<main id="main" tabindex="-1">
+<section class="wrap hero<?= $heroPhoto ? '' : ' text-only' ?>" id="top" aria-labelledby="hero-title">
+<div class="hero-copy"><p class="eyebrow"><span class="rule"></span><?= $copy('role') ?> · <?= $copy('location') ?></p>
+<h1 id="hero-title"><?= $copy('name') ?></h1>
+<p class="specialty"><?= $copy('headline') ?> <?= $copy('headline_accent') ?></p><p class="lede"><?= $copy('hero_intro') ?></p>
+<div class="actions"><?php if ($projects): ?><a class="button primary" href="#work"><?= $copy('work_button') ?> <span aria-hidden="true">↓</span></a><?php endif; ?>
+<?php if ($resume): ?><a class="button secondary" href="<?= e($resume) ?>" target="_blank" rel="noopener"><?= $copy('resume_button') ?> <span aria-hidden="true">↗</span></a><?php endif; ?></div>
+<div class="hero-links"><?php foreach ($socials as $label => $url): ?><a href="<?= e($url) ?>"><?= site_icon($label) ?><?= e($label) ?></a><?php endforeach; ?></div></div>
+<?php if ($heroPhoto): ?><figure class="portrait"><img src="<?= e($heroPhoto) ?>" alt="<?= $copy('name') ?>" fetchpriority="high" width="380" height="310"><figcaption><strong><?= $copy('education') ?></strong><span><?= $copy('institution') ?></span><?php if ($copy('availability')): ?><span class="availability"><?= $copy('availability') ?></span><?php endif; ?></figcaption></figure>
+<?php else: ?><p class="location"><?= $copy('location') ?> · <?= $copy('availability') ?></p><?php endif; ?></section>
+<?php if ($projects): ?><section class="work band" id="work"><div class="wrap section">
+<div class="section-head"><div><p class="eyebrow"><?= $copy('work_label') ?></p><h2><?= $copy('work_heading') ?></h2></div><p><?= $copy('work_intro') ?></p></div>
+<?php $collection = $featured ?: $projects; require __DIR__ . '/lib/projects.php'; ?>
+<?php if ($additional): ?><h3 class="additional-heading"><?= $copy('additional_heading') ?></h3><?php $collection = $additional; require __DIR__ . '/lib/projects.php'; endif; ?>
+</div></section><?php endif; ?>
+<?php if ($data['sections']): ?><section class="wrap section split" id="expertise"><div><p class="eyebrow"><?= $copy('expertise_label') ?></p><h2><?= $copy('expertise_heading') ?></h2></div><div class="skills-list">
+<?php foreach ($data['sections'] as $item): ?><article><h3><?= e($item['title']) ?></h3><p><?= nl2br(e($item['text'])) ?></p><strong><?= e($item['detail']) ?></strong></article><?php endforeach; ?></div></section><?php endif; ?>
+<section class="band" id="about"><div class="wrap section split"><div><p class="eyebrow"><?= $copy('about_label') ?></p><h2><?= $copy('about_heading') ?></h2>
+<?php if ($aboutPhoto && !site_same_photo($aboutPhoto, $heroPhoto)): ?><img class="about-photo" src="<?= e($aboutPhoto) ?>" alt="<?= $copy('name') ?>" loading="lazy"><?php endif; ?></div>
+<div class="prose"><p><?= nl2br($copy('about')) ?></p><div class="education"><h3><?= $copy('education') ?></h3><p><?= $copy('institution') ?></p></div></div></div></section>
+<?php foreach ($custom as $item): ?><section class="wrap section split custom-section" id="section-<?= e($item['id']) ?>"><h2><?= e($item['title']) ?></h2><div class="prose"><p><?= nl2br(e($item['text'])) ?></p><strong><?= e($item['detail']) ?></strong><?php if ($image = site_asset($item['image'] ?? '')): ?><img src="<?= e($image) ?>" alt="<?= e($item['title']) ?>" loading="lazy"><?php endif; ?></div></section><?php endforeach; ?>
+<section class="contact" id="contact"><div class="wrap section split"><div><p class="eyebrow"><?= $copy('contact_label') ?></p><h2><?= $copy('contact_heading') ?></h2><p><?= nl2br($copy('contact_intro')) ?></p></div><div class="contact-links">
+<?php foreach ($socials as $label => $url): ?><a href="<?= e($url) ?>"><?= site_icon($label) ?><span><?= $label === 'Email' ? $copy('email') : e($label) ?></span><b aria-hidden="true">↗</b></a><?php endforeach; ?>
+<?php if ($resume): ?><a href="<?= e($resume) ?>"><?= site_icon('Document') ?><span><?= $copy('resume_button') ?></span><b aria-hidden="true">↗</b></a><?php endif; ?></div></div></section>
+</main><footer class="wrap"><strong><?= $copy('name') ?></strong><a href="#top">Back to top ↑</a></footer>
+<dialog id="viewer" aria-labelledby="viewer-caption"><div class="viewer-tools"><button type="button" data-close autofocus>Close ×</button></div><img alt=""><div class="viewer-controls"><button type="button" data-prev aria-label="Previous image">←</button><p id="viewer-caption"></p><button type="button" data-next aria-label="Next image">→</button></div></dialog>
+</body></html>

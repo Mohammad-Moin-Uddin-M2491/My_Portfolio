@@ -4,3 +4,5 @@
 !/assets/uploads/.htaccess
 /dist/
 
+
+__pycache__/

@@ -1,0 +1,3 @@
+User-agent: *
+Disallow: /owner/
+Sitemap: https://moin-uddin.freedev.app/sitemap.xml

@@ -1,3 +1,6 @@
+<label class="check"><input name="featured" type="checkbox" <?= !empty($edit['featured']) ? 'checked' : '' ?>> Feature in selected projects</label>
+<details class="field-group"><summary>Case study and project status</summary>
+<?php foreach (project_case_fields() as $key => $label): ?><label><?= e($label) ?><textarea name="<?= e($key) ?>" rows="2" maxlength="2000"><?= e($edit[$key] ?? '') ?></textarea></label><?php endforeach; ?></details>
 <label>Cover image description<input name="cover_alt" maxlength="250" value="<?= e($edit['cover_alt'] ?? '') ?>" placeholder="Describe what visitors can see"></label>
 <?php if (!empty($edit['image'])): ?><img class="preview" src="/<?= e(site_asset($edit['image'])) ?>" alt="Current project cover"><label class="check"><input type="checkbox" name="remove_cover"> Remove current cover</label><?php endif; ?>
 <fieldset><legend>Project gallery</legend>
