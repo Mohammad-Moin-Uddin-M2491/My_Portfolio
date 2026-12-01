@@ -45,34 +45,4 @@ jobs:
             /htdocs|/moin-uddin.freedev.app/htdocs) ;;
             *) echo "::error::Set FTP_DIRECTORY to the portfolio directory shown in InfinityFree."; exit 1 ;;
           esac
-          if ! lftp --env-password -u "$FTP_USERNAME" ftp://ftpupload.net > "$RUNNER_TEMP/portfolio-ftp.log" 2>&1 <<LFTP
-          set cmd:fail-exit yes
-          set ftp:ssl-force yes
-          set ftp:ssl-protect-data yes
-          set ssl:verify-certificate yes
-          set net:max-retries 3
-          cd "${FTP_DIRECTORY%/}"
-          mirror --reverse --transfer-all --overwrite --no-perms --no-symlinks --verbose --exclude='^index\.php$' --exclude='^owner/index\.php$' dist/site .
-          put dist/site/owner/index.php -o owner/index.php
-          put dist/site/index.php -o index.php
-          bye
-          LFTP
-          then
-            python3 - <<'PY'
-          import os
-          import re
-          from pathlib import Path
-
-          root = Path("dist/site")
-          files = sorted((p.relative_to(root).as_posix() for p in root.rglob("*") if p.is_file()), key=len, reverse=True)
-          log = (Path(os.environ["RUNNER_TEMP"]) / "portfolio-ftp.log").read_text(errors="replace")
-          for line in log.splitlines():
-              if not re.search(r"failed|denied|error|refused|timed out|\b[45]\d\d\b", line, re.I):
-                  continue
-              code = re.search(r"\b[45]\d\d\b", line)
-              reason = next((s for s in ("permission denied", "file exists", "login incorrect", "no space", "quota", "timed out", "certificate", "not connected", "access failed", "unknown command") if s in line.lower()), "FTP error")
-              asset = next((name for name in files if name in line), "unspecified")
-              print(f"::error::FTP upload: {code[0] if code else 'client'} / {reason} / {asset}")
-          PY
-            exit 1
-          fi
+          python3 tools/upload-release.py
