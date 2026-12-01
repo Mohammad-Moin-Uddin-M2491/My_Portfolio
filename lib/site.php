@@ -11,8 +11,8 @@ function site_data(): array {
     if (!is_array($data)) { throw new RuntimeException('Content could not be loaded.'); }
     // Resolve the original cover path in previously saved owner content.
     foreach ($data['projects'] as &$project) {
-        if (($project['image'] ?? '') === 'assets/project-1.png') {
-            $project['image'] = 'assets/portfolio-cover.png';
+        if (in_array($project['image'] ?? '', ['assets/project-1.png', 'assets/portfolio-cover.png'], true)) {
+            $project['image'] = 'assets/portfolio-cover.webp';
         }
     }
     unset($project);

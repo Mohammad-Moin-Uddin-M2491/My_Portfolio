@@ -14,7 +14,7 @@ files = [
     "storage/.htaccess",
     "assets/uploads/.htaccess",
 ]
-files += [str(path.relative_to(root)).replace("\\", "/") for path in (root / "assets").rglob("*") if path.is_file() and "uploads" not in path.parts]
+files += [str(path.relative_to(root)).replace("\\", "/") for path in (root / "assets").rglob("*") if path.is_file() and "uploads" not in path.parts and path.name != "portfolio-cover.png"]
 
 with ZipFile(target, "w", ZIP_DEFLATED) as archive:
     for name in files:
