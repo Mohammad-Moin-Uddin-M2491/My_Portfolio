@@ -26,11 +26,18 @@ The script hides your password while you type. Only a password hash is saved in 
 
 ## Update content
 
-Sign in at `/owner/`. Add, edit, hide, or delete projects in **Projects**. Use **Profile and photos** for your introduction, About text, contact details, profile links, main and About photos, and résumé. Uploads accept JPG, PNG, or WebP images and PDF résumés, each up to 5 MB. Saving publishes immediately.
+Sign in at `/owner/`. Saving publishes to the PHP site immediately.
 
-`style.css` controls the public design. `content/home.html` contains fixed layout and copy that is not currently in the editor. `content/default.json` is initial content. The old `index.html` is retained as a historical static copy; the live page is `index.php`.
+- **Projects** controls project order, visibility, descriptions, technologies, and links. Upload a cover and a gallery of screenshots. Give each screenshot a caption explaining what it shows. Open the project again to revise captions, change the order, or remove an image.
+- **Profile and photos** controls your introduction, About text, contact details, profile links, portraits, and résumé. Images can be JPG, PNG, or WebP. Résumés must be PDFs. The application limit is 5 MB per file, subject to the host's PHP upload and request limits.
+- **Page content** controls your name, role, location, availability, education, headlines, menu labels, and hero buttons.
+- **Expertise** lets you add, edit, reorder, and remove individual entries. **Extra sections** adds standalone sections with text and an optional photo for experience, awards, or other work.
+
+`index.php` renders the live page. Existing installations load their saved content from `storage/content.json`. New installations use `content/default.json`. The standalone `index.html` previews the default content on static hosts.
 
 ## Deployment
+
+For an existing PHP installation, extract the updated package over the web root. Preserve the server's `storage/` and `assets/uploads/` directories during the update. Your owner account, previously uploaded images, and saved content live there.
 
 Use PHP 8.2+ hosting with Apache and `.htaccess` support. Enable `mod_rewrite`, serve over HTTPS, and ensure PHP can write to `storage/` and `assets/uploads/`. Create the owner account on the server with the command above, or securely transfer an existing `storage/owner.json`. Do not commit that file.
 

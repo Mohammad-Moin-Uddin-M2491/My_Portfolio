@@ -1,0 +1,6 @@
+<?php // Decorative concept illustrations for projects without an uploaded cover.
+switch ($project['id']):
+ case 'resume-analyzer': ?><div class="project-art art-ai" aria-hidden="true"><div class="ai-doc"><span></span><b></b><b></b><b></b><b></b><div><i></i><i></i><i></i></div></div><div class="ai-match">JD <span>↔</span> CV</div></div><?php break;
+ case 'leetcode-tracker': ?><div class="project-art art-tracker" aria-hidden="true"><div class="tracker-window"><div class="tracker-head"><i></i><b></b><span></span></div><div class="tracker-bars"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="tracker-row"><span></span><span></span><span></span></div><div class="tracker-row"><span></span><span></span><span></span></div></div></div><?php break;
+ case 'image-classifier': ?><div class="project-art art-vision" aria-hidden="true"><div class="vision-grid"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div><div class="vision-focus"></div><div class="vision-label">IMAGE CLASSIFIER <b>✓</b></div></div><?php break;
+ default: ?><div class="abstract" aria-hidden="true">&lt;/&gt;</div><?php endswitch; ?>

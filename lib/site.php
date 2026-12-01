@@ -3,12 +3,13 @@ declare(strict_types=1);
 
 const SITE_ROOT = __DIR__ . '/..';
 const SITE_STORAGE = SITE_ROOT . '/storage';
+require_once __DIR__ . '/layout.php';
 
 function site_data(): array {
     $source = is_file(SITE_STORAGE . '/content.json') ? SITE_STORAGE . '/content.json' : SITE_ROOT . '/content/default.json';
     $data = json_decode((string) file_get_contents($source), true);
     if (!is_array($data)) { throw new RuntimeException('Content could not be loaded.'); }
-    return $data;
+    return $data + array_merge(...array_values(layout_fields())) + ['sections' => default_sections(), 'custom_sections' => []];
 }
 
 function site_save(array $data): void {
@@ -41,8 +42,11 @@ function site_asset(string $path): string {
 }
 
 function site_upload(string $field, string $kind): ?string {
-    if (!isset($_FILES[$field]) || $_FILES[$field]['error'] === UPLOAD_ERR_NO_FILE) { return null; }
-    $file = $_FILES[$field];
+    return site_store_upload($_FILES[$field] ?? [], $kind);
+}
+
+function site_store_upload(array $file, string $kind): ?string {
+    if (!$file || $file['error'] === UPLOAD_ERR_NO_FILE) { return null; }
     if ($file['error'] !== UPLOAD_ERR_OK || $file['size'] > 5 * 1024 * 1024 || $file['size'] < 1 || !is_uploaded_file($file['tmp_name'])) {
         throw new RuntimeException('Upload failed or the file exceeds 5 MB.');
     }

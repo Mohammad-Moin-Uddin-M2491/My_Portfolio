@@ -8,9 +8,9 @@ target.parent.mkdir(exist_ok=True)
 
 files = [
     ".htaccess", "index.php", "style.css", "script.js",
-    "owner/index.php", "owner/owner.css",
-    "lib/.htaccess", "lib/site.php", "lib/auth.php",
-    "content/.htaccess", "content/home.html", "content/default.json",
+    "owner/index.php", "owner/owner.css", "owner/content-fields.php", "owner/project-media.php",
+    "lib/.htaccess", "lib/site.php", "lib/auth.php", "lib/layout.php",
+    "content/.htaccess", "content/project-art.php", "content/default.json",
     "storage/.htaccess",
     "assets/uploads/.htaccess",
 ]
