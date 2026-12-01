@@ -9,6 +9,13 @@ function site_data(): array {
     $source = is_file(SITE_STORAGE . '/content.json') ? SITE_STORAGE . '/content.json' : SITE_ROOT . '/content/default.json';
     $data = json_decode((string) file_get_contents($source), true);
     if (!is_array($data)) { throw new RuntimeException('Content could not be loaded.'); }
+    // Resolve the original cover path in previously saved owner content.
+    foreach ($data['projects'] as &$project) {
+        if (($project['image'] ?? '') === 'assets/project-1.png') {
+            $project['image'] = 'assets/portfolio-cover.png';
+        }
+    }
+    unset($project);
     return $data + array_merge(...array_values(layout_fields())) + ['sections' => default_sections(), 'custom_sections' => []];
 }
 
