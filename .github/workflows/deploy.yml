@@ -52,6 +52,6 @@ jobs:
           set ssl:verify-certificate yes
           set net:max-retries 3
           cd "${FTP_DIRECTORY%/}"
-          mirror --reverse --transfer-all --no-perms --no-symlinks --verbose dist/site .
+          mirror --reverse --transfer-all --overwrite --no-perms --no-symlinks --verbose dist/site .
           bye
           LFTP
