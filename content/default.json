@@ -15,7 +15,7 @@
       "title": "Portfolio & content management",
       "description": "My PHP portfolio includes a private editor for projects, photos and rÃ©sumÃ© updates. Content is stored as JSON, with application releases delivered through GitHub Actions.",
       "tags": "PHP, JavaScript, CSS, GitHub Actions",
-      "image": "assets/portfolio-release.webp",
+      "image": "assets/portfolio-release.jpg",
       "source": "https://github.com/Mohammad-Moin-Uddin-M2491/My_Portfolio",
       "demo": "",
       "visible": true,

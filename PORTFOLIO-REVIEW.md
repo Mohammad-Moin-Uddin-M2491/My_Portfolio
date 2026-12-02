@@ -82,7 +82,7 @@ The clean-default screenshots show the starter content. The separate saved-conte
 
 | Area | Files |
 | --- | --- |
-| Public presentation | `index.php`, `index.html`, `style.css`, `script.js`, new `lib/projects.php`, `assets/favicon.svg`, new `assets/portfolio-release.webp`, restored `assets/Mohammad_Moin_Uddin_Moin_Professional_CV.pdf` |
+| Public presentation | `index.php`, `index.html`, `style.css`, `script.js`, new `lib/projects.php`, `assets/favicon.svg`, new `assets/portfolio-release.jpg`, restored `assets/Mohammad_Moin_Uddin_Moin_Professional_CV.pdf` |
 | Data and authentication | `lib/site.php`, `lib/layout.php`, `lib/auth.php`, `content/default.json` |
 | Owner editor | `owner/index.php`, `owner/owner.css`, `owner/project-media.php`, `tools/create-owner.php`, `tools/create-owner.ps1` |
 | Delivery and indexing | `.github/workflows/deploy.yml`, `tools/package-deploy.py`, `router.php`, `.htaccess`, new `robots.txt` and `sitemap.xml` |
