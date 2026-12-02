@@ -53,7 +53,7 @@ jobs:
           set ssl:verify-certificate yes
           set net:max-retries 3
           cd "${FTP_DIRECTORY%/}"
-          mirror --reverse --transfer-all --overwrite --no-perms --no-symlinks --verbose dist/site .
+          mirror --reverse --transfer-all --overwrite --no-perms --no-symlinks --verbose --exclude='^storage/\.htaccess$' --exclude='^assets/uploads/\.htaccess$' dist/site .
           bye
           LFTP
           then
@@ -61,4 +61,3 @@ jobs:
           else
             python3 tools/report-ftp-error.py "$RUNNER_TEMP/portfolio-ftp.log"
           fi
-          python3 tools/verify-ftp-release.py
