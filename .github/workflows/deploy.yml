@@ -45,4 +45,21 @@ jobs:
             /htdocs|/moin-uddin.freedev.app/htdocs) ;;
             *) echo "::error::Set FTP_DIRECTORY to the portfolio directory shown in InfinityFree."; exit 1 ;;
           esac
-          python3 tools/upload-release.py
+          if lftp --env-password -u "$FTP_USERNAME" ftp://ftpupload.net > "$RUNNER_TEMP/portfolio-ftp.log" 2>&1 <<LFTP
+          set cmd:fail-exit yes
+          set ftp:ssl-force yes
+          set ftp:ssl-protect-data yes
+          set ssl:verify-certificate yes
+          set net:max-retries 3
+          cd "${FTP_DIRECTORY%/}"
+          mirror --reverse --transfer-all --overwrite --no-perms --no-symlinks --verbose --exclude='^index\.php$' --exclude='^owner/index\.php$' dist/site .
+          put dist/site/owner/index.php -o owner/index.php
+          put dist/site/index.php -o index.php
+          bye
+          LFTP
+          then
+            echo "Release upload completed."
+          else
+            python3 tools/report-ftp-error.py "$RUNNER_TEMP/portfolio-ftp.log"
+            exit 1
+          fi
