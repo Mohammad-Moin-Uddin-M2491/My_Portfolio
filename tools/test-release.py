@@ -44,7 +44,7 @@ def verify_archive(archive):
     names = set(archive.namelist())
     required = {".htaccess", "storage/.htaccess", "assets/uploads/.htaccess",
                 "lib/.htaccess", "content/.htaccess", "content/default.json",
-                "index.php", "lib/projects.php", "assets/portfolio-preview.webp", "robots.txt", "sitemap.xml", "owner/index.php", "owner/content-fields.php",
+                "index.php", "lib/projects.php", "assets/portfolio-release.webp", "robots.txt", "sitemap.xml", "owner/index.php", "owner/content-fields.php",
                 "owner/project-media.php", "lib/site.php", "lib/auth.php", "lib/layout.php"}
     assert required <= names, required - names
     for name in names:
