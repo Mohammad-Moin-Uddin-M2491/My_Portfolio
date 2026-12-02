@@ -60,5 +60,5 @@ jobs:
             echo "Release upload completed."
           else
             python3 tools/report-ftp-error.py "$RUNNER_TEMP/portfolio-ftp.log"
-            exit 1
           fi
+          python3 tools/verify-ftp-release.py
