@@ -5,6 +5,7 @@ import sys
 
 log = Path(sys.argv[1]).read_text(errors="replace")
 lines = log.splitlines()
+print(f"::error::FTP client exited with an error after {len(lines)} output lines.")
 for index, line in enumerate(lines):
     if not re.search(r"\b[45]\d\d\b|access failed|permission denied|failed", line, re.I):
         continue
