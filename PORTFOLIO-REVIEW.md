@@ -33,7 +33,7 @@ The raw before-state response headers, computed styles and original screenshots 
 ## Public site and editor
 
 - The hero leads with the owner's name, then role, introduction and actions. The framed portrait includes editable education and optional availability. Social links have distinct icons and accessible text.
-- The project template preserves IDs, saved order, visibility, tags, categories, media, captions and optional links. Featured projects precede the additional collection. A first project with a cover can use a horizontal desktop layout, including for older content. Projects without images render compact text cards. The default portfolio project has a screenshot captured from the actual new site.
+- The project template preserves IDs, saved order, visibility, tags, categories, media, captions and optional links. Featured projects precede the additional collection. A first project with a cover can use a horizontal desktop layout, including for older content. Projects without images render compact text cards. The default portfolio project has the previously deployed cover, which the owner can replace with a project screenshot.
 - Optional case-study fields support private work and team contributions. The native image dialog supports Escape, arrow keys, captions and focus return. Screenshot previews preserve image proportions.
 - The navigation uses the saved section labels. Skills, About, custom sections and contact have distinct headings. Empty custom sections are suppressed. Byte-identical hero and About photos render once, including when uploaded under different names.
 - Both themes use the same typography, spacing and accent system. The menu, keyboard focus, skip link, anchor offsets and reduced-motion setting were exercised in Chrome. The three sampled light-theme text/background pairs had contrast ratios of 15.25:1, 5.92:1 and 7.27:1. Dark pairs measured 15.55:1, 8.82:1 and 9.52:1.
@@ -82,7 +82,7 @@ The clean-default screenshots show the starter content. The separate saved-conte
 
 | Area | Files |
 | --- | --- |
-| Public presentation | `index.php`, `index.html`, `style.css`, `script.js`, new `lib/projects.php`, `assets/favicon.svg`, new `assets/portfolio-release.jpg`, restored `assets/Mohammad_Moin_Uddin_Moin_Professional_CV.pdf` |
+| Public presentation | `index.php`, `index.html`, `style.css`, `script.js`, new `lib/projects.php`, `assets/favicon.svg`, restored `assets/Mohammad_Moin_Uddin_Moin_Professional_CV.pdf` |
 | Data and authentication | `lib/site.php`, `lib/layout.php`, `lib/auth.php`, `content/default.json` |
 | Owner editor | `owner/index.php`, `owner/owner.css`, `owner/project-media.php`, `tools/create-owner.php`, `tools/create-owner.ps1` |
 | Delivery and indexing | `.github/workflows/deploy.yml`, `tools/package-deploy.py`, `router.php`, `.htaccess`, new `robots.txt` and `sitemap.xml` |

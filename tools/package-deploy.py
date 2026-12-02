@@ -16,7 +16,7 @@ files = [
 assets = [
     "about-pic.png", "arrow.png", "checkmark.png", "education.png", "email.png",
     "experience.png", "favicon.svg", "github.png", "linkedin.png", "portfolio-cover.webp",
-    "portfolio-release.jpg", "profile-pic-2.png", "profile-pic.png", "project-2.png",
+    "profile-pic-2.png", "profile-pic.png", "project-2.png",
     "project-3.png", "resume-example.pdf", "Mohammad_Moin_Uddin_Moin_Professional_CV.pdf",
 ]
 files.extend("assets/" + name for name in assets)
