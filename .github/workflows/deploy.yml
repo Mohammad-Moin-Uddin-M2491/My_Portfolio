@@ -46,18 +46,5 @@ jobs:
             *) echo "::error::Set FTP_DIRECTORY to the portfolio directory shown in InfinityFree."; exit 1 ;;
           esac
           echo "::notice::FTP directory setting validated; starting upload."
-          if lftp --env-password -u "$FTP_USERNAME" ftp://ftpupload.net > "$RUNNER_TEMP/portfolio-ftp.log" 2>&1 <<LFTP
-          set cmd:fail-exit yes
-          set ftp:ssl-force yes
-          set ftp:ssl-protect-data yes
-          set ssl:verify-certificate yes
-          set net:max-retries 3
-          cd "${FTP_DIRECTORY%/}"
-          mirror --reverse --transfer-all --overwrite --no-perms --no-symlinks --verbose --exclude='^storage/\.htaccess$' --exclude='^assets/uploads/\.htaccess$' dist/site .
-          bye
-          LFTP
-          then
-            echo "Release upload completed."
-          else
-            python3 tools/report-ftp-error.py "$RUNNER_TEMP/portfolio-ftp.log"
-          fi
+          python3 tools/upload-one-by-one.py
+          # The uploader preserves remote-only content and stops at the first failed file.
